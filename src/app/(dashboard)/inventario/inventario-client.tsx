@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button, Card, CardTitle, Input, Badge } from "@/components/ui/primitives";
 import type { Product } from "@/lib/types/database";
@@ -19,7 +19,8 @@ export function InventarioClient({ initialProducts }: { initialProducts: Product
     const q = search.trim().toLowerCase();
     return products
       .filter((p) => p.is_active)
-      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+      .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
   }, [products, search]);
 
   function draftOf(p: Product): Draft {
@@ -106,11 +107,19 @@ export function InventarioClient({ initialProducts }: { initialProducts: Product
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => {
+              {filtered.map((p, i) => {
                 const d = draftOf(p);
                 const low = Number(p.stock_quantity) <= Number(p.min_stock);
                 return (
-                  <tr key={p.id} className="border-b border-border/60">
+                  <Fragment key={p.id}>
+                  {(i === 0 || filtered[i - 1].category !== p.category) && (
+                    <tr className="bg-surface-2/60">
+                      <td colSpan={5} className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                        {p.category}
+                      </td>
+                    </tr>
+                  )}
+                  <tr className="border-b border-border/60">
                     <td className="py-2 pr-3 font-medium">
                       <span className="flex items-center gap-1.5">
                         {p.name}
@@ -149,6 +158,7 @@ export function InventarioClient({ initialProducts }: { initialProducts: Product
                       )}
                     </td>
                   </tr>
+                  </Fragment>
                 );
               })}
               {filtered.length === 0 && (
