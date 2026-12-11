@@ -103,6 +103,48 @@ export interface CalendarEventLite {
   htmlLink?: string | null;
 }
 
+function toLite(e: {
+  id?: string | null;
+  summary?: string | null;
+  start?: { dateTime?: string | null; date?: string | null } | null;
+  end?: { dateTime?: string | null; date?: string | null } | null;
+  location?: string | null;
+  htmlLink?: string | null;
+}): CalendarEventLite {
+  return {
+    id: e.id ?? "",
+    summary: e.summary ?? "(Sin título)",
+    start: e.start?.dateTime ?? e.start?.date ?? null,
+    end: e.end?.dateTime ?? e.end?.date ?? null,
+    location: e.location,
+    htmlLink: e.htmlLink,
+  };
+}
+
+// Eventos dentro de un rango (para la vista de mes). Recorre todas las páginas.
+export async function listEventsInRange(timeMinISO: string, timeMaxISO: string): Promise<CalendarEventLite[] | null> {
+  const authed = await getAuthedClient();
+  if (!authed) return null;
+
+  const calendar = google.calendar({ version: "v3", auth: authed.client });
+  const out: CalendarEventLite[] = [];
+  let pageToken: string | undefined;
+  do {
+    const res = await calendar.events.list({
+      calendarId: authed.calendarId,
+      timeMin: timeMinISO,
+      timeMax: timeMaxISO,
+      maxResults: 250,
+      singleEvents: true,
+      orderBy: "startTime",
+      pageToken,
+    });
+    out.push(...(res.data.items ?? []).map(toLite));
+    pageToken = res.data.nextPageToken ?? undefined;
+  } while (pageToken && out.length < 1000);
+  return out;
+}
+
 export async function listUpcomingEvents(maxResults = 10): Promise<CalendarEventLite[] | null> {
   const authed = await getAuthedClient();
   if (!authed) return null;
@@ -116,14 +158,7 @@ export async function listUpcomingEvents(maxResults = 10): Promise<CalendarEvent
     orderBy: "startTime",
   });
 
-  return (res.data.items ?? []).map((e) => ({
-    id: e.id ?? "",
-    summary: e.summary ?? "(Sin título)",
-    start: e.start?.dateTime ?? e.start?.date ?? null,
-    end: e.end?.dateTime ?? e.end?.date ?? null,
-    location: e.location,
-    htmlLink: e.htmlLink,
-  }));
+  return (res.data.items ?? []).map(toLite);
 }
 
 export async function createEvent(params: {

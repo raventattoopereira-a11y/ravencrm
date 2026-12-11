@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createEvent, deleteEvent, listUpcomingEvents } from "@/lib/google/calendar";
+import { createEvent, deleteEvent, listEventsInRange, listUpcomingEvents } from "@/lib/google/calendar";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const max = Number(searchParams.get("max") ?? 20);
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
   try {
-    const events = await listUpcomingEvents(max);
+    const events =
+      from && to && !Number.isNaN(Date.parse(from)) && !Number.isNaN(Date.parse(to))
+        ? await listEventsInRange(new Date(from).toISOString(), new Date(to).toISOString())
+        : await listUpcomingEvents(max);
     return NextResponse.json({ data: events });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Error" }, { status: 500 });
