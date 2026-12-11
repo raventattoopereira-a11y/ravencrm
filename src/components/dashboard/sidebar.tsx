@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Wallet,
   Boxes,
+  Package,
   Sparkles,
   CalendarDays,
   Users,
@@ -22,6 +23,7 @@ import { useState } from "react";
 const NAV = [
   { href: "/dashboard", label: "Resumen", icon: LayoutDashboard, adminOnly: false },
   { href: "/cuadre", label: "Cuadre diario", icon: Wallet, adminOnly: false },
+  { href: "/productos", label: "Productos", icon: Package, adminOnly: false },
   { href: "/inventario", label: "Inventario", icon: Boxes, adminOnly: false },
   { href: "/servicios", label: "Servicios", icon: Sparkles, adminOnly: false },
   { href: "/clientes", label: "Clientes", icon: Contact, adminOnly: false },
