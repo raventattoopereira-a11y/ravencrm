@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase
     .from("transactions")
     .select(
-      "*, payment_method:payment_methods(name), service:services(name,type), client:clients(name), items:transaction_items(*, product:products(name))"
+      "*, payment_method:payment_methods(name), service:services(name,type), client:clients(name), items:transaction_items(*, product:products(name,category))"
     )
     .eq("transaction_date", date)
     .order("created_at", { ascending: false });

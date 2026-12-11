@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Button, Card, CardTitle, Input, Label, Select, Textarea, Badge } from "@/components/ui/primitives";
 import { formatCOP } from "@/lib/utils";
 import type { Client, PaymentMethod, Product, Service } from "@/lib/types/database";
 import { ARTISTS } from "@/lib/artists";
-import { Plus, Trash2, Lock, Unlock, X, UserPlus, Check } from "lucide-react";
+import { Plus, Trash2, Lock, Unlock, X, UserPlus, Check, ChevronDown, ChevronRight } from "lucide-react";
 
 interface TxRow {
   id: string;
@@ -19,7 +19,7 @@ interface TxRow {
   service: { name: string; type: string } | null;
   client: { name: string } | null;
   performed_by: string | null;
-  items: { id: string; quantity: number; product: { name: string } | null }[];
+  items: { id: string; quantity: number; product: { name: string; category: string } | null }[];
 }
 
 interface Closure {
@@ -49,6 +49,7 @@ export function CuadreClient({
   products: Product[];
   initialClients: Client[];
 }) {
+  const [expandedTx, setExpandedTx] = useState<string | null>(null);
   const [date, setDate] = useState(initialDate);
   const [transactions, setTransactions] = useState<TxRow[]>([]);
   const [closure, setClosure] = useState<Closure | null>(null);
@@ -634,6 +635,7 @@ export function CuadreClient({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border text-xs text-muted">
+                  <th className="w-6 py-2"></th>
                   <th className="py-2 pr-3">Tipo</th>
                   <th className="py-2 pr-3">Monto</th>
                   <th className="py-2 pr-3">Medio</th>
@@ -646,8 +648,17 @@ export function CuadreClient({
                 </tr>
               </thead>
               <tbody>
-                {transactions.map((t) => (
-                  <tr key={t.id} className="border-b border-border/60">
+                {transactions.map((t) => {
+                  const open = expandedTx === t.id;
+                  return (
+                  <Fragment key={t.id}>
+                  <tr
+                    onClick={() => setExpandedTx(open ? null : t.id)}
+                    className="cursor-pointer border-b border-border/60 hover:bg-surface-2/40"
+                  >
+                    <td className="py-2 pl-1 text-muted">
+                      {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </td>
                     <td className="py-2 pr-3">
                       <Badge tone={t.type === "ingreso" ? "success" : "danger"}>{t.type}</Badge>
                     </td>
@@ -664,18 +675,77 @@ export function CuadreClient({
                     </td>
                     <td className="py-2 pr-3 text-right">
                       {!isClosed && (
-                        <button onClick={() => handleDelete(t.id)} className="text-muted hover:text-accent">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(t.id);
+                          }}
+                          className="text-muted hover:text-accent"
+                        >
                           <Trash2 size={15} />
                         </button>
                       )}
                     </td>
                   </tr>
-                ))}
+                  {open && (
+                    <tr className="border-b border-border/60 bg-surface-2/30">
+                      <td colSpan={10} className="px-4 py-3">
+                        <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                          <Detail label="Hora">
+                            {new Date(t.created_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
+                          </Detail>
+                          <Detail label="Servicio">{t.service?.name ?? "—"}</Detail>
+                          <Detail label="Responsable">{t.performed_by ?? "—"}</Detail>
+                          <Detail label="Cliente">{t.client?.name ?? "—"}</Detail>
+                          <Detail label="Medio de pago">{t.payment_method?.name ?? "—"}</Detail>
+                          <Detail label="Monto">{formatCOP(t.amount)}</Detail>
+                          {t.category && <Detail label="Categoría">{t.category}</Detail>}
+                          {t.description && (
+                            <div className="sm:col-span-2 lg:col-span-3">
+                              <Detail label="Descripción">{t.description}</Detail>
+                            </div>
+                          )}
+                        </div>
+                        <div className="mt-3">
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted">
+                            Productos asignados
+                          </p>
+                          {t.items.length === 0 ? (
+                            <p className="mt-1 text-sm text-muted">Ninguno.</p>
+                          ) : (
+                            <ul className="mt-1 space-y-1 text-sm">
+                              {t.items.map((it) => (
+                                <li key={it.id} className="flex gap-2">
+                                  <span className="font-medium">{it.product?.name ?? "Producto"}</span>
+                                  {it.product?.category && (
+                                    <span className="text-muted">· {it.product.category}</span>
+                                  )}
+                                  <span className="text-muted">× {it.quantity}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p>{children}</p>
     </div>
   );
 }
