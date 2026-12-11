@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Button, Card, CardTitle, Input, Label } from "@/components/ui/primitives";
 import { formatCOP } from "@/lib/utils";
 import type { Product } from "@/lib/types/database";
@@ -23,11 +23,13 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [search, setSearch] = useState("");
+  const [catFilter, setCatFilter] = useState("");
+  const [newCategory, setNewCategory] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const categories = useMemo(
-    () => Array.from(new Set(products.map((p) => p.category))).sort(),
+    () => Array.from(new Set(products.filter((p) => p.is_active).map((p) => p.category))).sort(),
     [products]
   );
 
@@ -35,11 +37,14 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
     const q = search.trim().toLowerCase();
     return products
       .filter((p) => p.is_active)
-      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-  }, [products, search]);
+      .filter((p) => !catFilter || p.category === catFilter)
+      .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+      .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+  }, [products, search, catFilter]);
 
   function openNew() {
-    setForm(emptyForm);
+    setForm({ ...emptyForm, category: catFilter || categories[0] || "General" });
+    setNewCategory(categories.length === 0);
     setError(null);
     setShowForm(true);
   }
@@ -54,6 +59,7 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
       cost_price: p.cost_price,
       sale_price: p.sale_price,
     });
+    setNewCategory(false);
     setError(null);
     setShowForm(true);
   }
@@ -65,7 +71,7 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
     const payload = {
       name: form.name,
       sku: form.sku || null,
-      category: form.category,
+      category: form.category.trim() || "General",
       unit: form.unit,
       cost_price: Number(form.cost_price),
       sale_price: Number(form.sale_price),
@@ -120,6 +126,28 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
         />
       </div>
 
+      {categories.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {["", ...categories].map((c) => {
+            const count = products.filter((p) => p.is_active && (!c || p.category === c)).length;
+            return (
+              <button
+                key={c || "all"}
+                onClick={() => setCatFilter(c)}
+                className={
+                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors " +
+                  (catFilter === c
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-border text-muted hover:text-foreground")
+                }
+              >
+                {c || "Todas"} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {error && (
         <p className="rounded-lg border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>
       )}
@@ -137,16 +165,52 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
             </div>
             <div>
               <Label>Categoría</Label>
-              <Input
-                list="product-categories"
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
-              <datalist id="product-categories">
-                {categories.map((c) => (
-                  <option key={c} value={c} />
-                ))}
-              </datalist>
+              {newCategory ? (
+                <div className="flex gap-2">
+                  <Input
+                    autoFocus
+                    required
+                    placeholder="Nombre de la categoría"
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                  />
+                  {categories.length > 0 && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setNewCategory(false);
+                        setForm({ ...form, category: categories[0] });
+                      }}
+                    >
+                      Elegir
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <select
+                  value={form.category}
+                  onChange={(e) => {
+                    if (e.target.value === "__new") {
+                      setNewCategory(true);
+                      setForm({ ...form, category: "" });
+                    } else {
+                      setForm({ ...form, category: e.target.value });
+                    }
+                  }}
+                  className="h-10 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm"
+                >
+                  {!categories.includes(form.category) && form.category && (
+                    <option value={form.category}>{form.category}</option>
+                  )}
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                  <option value="__new">+ Nueva categoría…</option>
+                </select>
+              )}
             </div>
             <div>
               <Label>Unidad</Label>
@@ -198,8 +262,16 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => (
-                <tr key={p.id} className="border-b border-border/60">
+              {filtered.map((p, i) => (
+                <Fragment key={p.id}>
+                {(i === 0 || filtered[i - 1].category !== p.category) && (
+                  <tr className="bg-surface-2/60">
+                    <td colSpan={6} className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+                      {p.category}
+                    </td>
+                  </tr>
+                )}
+                <tr className="border-b border-border/60">
                   <td className="py-2 pr-3 font-medium">{p.name}</td>
                   <td className="py-2 pr-3 text-muted">{p.category}</td>
                   <td className="py-2 pr-3 text-muted">{p.unit}</td>
@@ -216,6 +288,7 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
                     </div>
                   </td>
                 </tr>
+                </Fragment>
               ))}
               {filtered.length === 0 && (
                 <tr>
