@@ -193,7 +193,7 @@ export function ServiciosClient({ initialServices }: { initialServices: Service[
                       <button onClick={() => openEdit(s)} className="text-muted hover:text-foreground">
                         <Pencil size={15} />
                       </button>
-                      <button onClick={() => handleDelete(s)} className="text-muted hover:text-accent">
+                      <button onClick={() => handleDelete(s)} className="text-muted hover:text-danger">
                         <Trash2 size={15} />
                       </button>
                     </div>

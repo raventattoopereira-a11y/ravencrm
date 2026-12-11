@@ -169,7 +169,7 @@ export function UsuariosClient({
                   <td className="py-2 pr-3 text-muted">{formatDate(u.created_at)}</td>
                   <td className="py-2 pr-3 text-right">
                     {u.id !== currentUserId && (
-                      <button onClick={() => handleDelete(u.id)} className="text-muted hover:text-accent">
+                      <button onClick={() => handleDelete(u.id)} className="text-muted hover:text-danger">
                         <Trash2 size={15} />
                       </button>
                     )}

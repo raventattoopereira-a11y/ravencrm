@@ -302,7 +302,7 @@ export function CuadreClient({
         </Card>
         <Card>
           <CardTitle>Egresos</CardTitle>
-          <p className="mt-2 text-xl font-semibold text-accent">{formatCOP(totals.egresos)}</p>
+          <p className="mt-2 text-xl font-semibold text-danger">{formatCOP(totals.egresos)}</p>
         </Card>
         <Card>
           <CardTitle>Balance</CardTitle>
@@ -606,7 +606,7 @@ export function CuadreClient({
                         <button
                           type="button"
                           onClick={() => removeItem(idx)}
-                          className="p-2 text-muted hover:text-accent"
+                          className="p-2 text-muted hover:text-danger"
                         >
                           <X size={16} />
                         </button>
@@ -680,7 +680,7 @@ export function CuadreClient({
                             e.stopPropagation();
                             handleDelete(t.id);
                           }}
-                          className="text-muted hover:text-accent"
+                          className="text-muted hover:text-danger"
                         >
                           <Trash2 size={15} />
                         </button>

@@ -68,7 +68,7 @@ export default async function DashboardPage() {
         <Card>
           <div className="flex items-center justify-between">
             <CardTitle>Egresos de hoy</CardTitle>
-            <TrendingDown size={16} className="text-accent" />
+            <TrendingDown size={16} className="text-danger" />
           </div>
           <p className="mt-2 text-2xl font-semibold">{formatCOP(totalEgresosHoy)}</p>
         </Card>
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
             <CardTitle>Balance de hoy</CardTitle>
             <Scale size={16} className="text-muted" />
           </div>
-          <p className={`mt-2 text-2xl font-semibold ${balanceHoy < 0 ? "text-accent" : "text-foreground"}`}>
+          <p className={`mt-2 text-2xl font-semibold ${balanceHoy < 0 ? "text-danger" : "text-foreground"}`}>
             {formatCOP(balanceHoy)}
           </p>
         </Card>

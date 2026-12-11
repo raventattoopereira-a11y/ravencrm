@@ -266,7 +266,7 @@ export function ClientesClient({ initialClients }: { initialClients: Client[] })
                       <button onClick={() => openEdit(c)} className="text-muted hover:text-foreground">
                         <Pencil size={15} />
                       </button>
-                      <button onClick={() => handleDelete(c)} className="text-muted hover:text-accent">
+                      <button onClick={() => handleDelete(c)} className="text-muted hover:text-danger">
                         <Trash2 size={15} />
                       </button>
                     </div>
