@@ -169,7 +169,7 @@ create table if not exists public.inventory_movements (
   product_id               uuid not null references public.products (id),
   quantity_change          numeric not null, -- negative = salida, positive = entrada
   reason                   text not null check (reason in ('venta', 'compra', 'ajuste', 'perforacion', 'joyeria', 'egreso_inicial')),
-  reference_transaction_id uuid references public.transactions (id),
+  reference_transaction_id uuid references public.transactions (id) on delete set null,
   notes                    text,
   created_by               uuid references public.profiles (id),
   created_at               timestamptz not null default now()
@@ -229,7 +229,13 @@ begin
   where id = old.product_id;
 
   insert into public.inventory_movements (product_id, quantity_change, reason, reference_transaction_id, notes)
-  values (old.product_id, old.quantity, 'ajuste', old.transaction_id, 'Reversión por eliminación de ítem');
+  values (
+    old.product_id,
+    old.quantity,
+    'ajuste',
+    (select t.id from public.transactions t where t.id = old.transaction_id),
+    'Reversión: se eliminó el movimiento del cuadre'
+  );
 
   return old;
 end;
