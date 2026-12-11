@@ -5,7 +5,7 @@ import { Button, Card, CardTitle, Input, Label, Select, Textarea, Badge } from "
 import { formatCOP } from "@/lib/utils";
 import type { Client, PaymentMethod, Product, Service } from "@/lib/types/database";
 import { ARTISTS } from "@/lib/artists";
-import { Plus, Trash2, Lock, Unlock, X, UserPlus, Check, ChevronDown, ChevronRight } from "lucide-react";
+import { Plus, Trash2, Lock, Unlock, X, UserPlus, Check, ChevronRight } from "lucide-react";
 
 interface TxRow {
   id: string;
@@ -657,7 +657,7 @@ export function CuadreClient({
                     className="cursor-pointer border-b border-border/60 hover:bg-surface-2/40"
                   >
                     <td className="py-2 pl-1 text-muted">
-                      {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      <ChevronRight size={15} className={"transition-transform duration-200 ease-out " + (open ? "rotate-90" : "")} />
                     </td>
                     <td className="py-2 pr-3">
                       <Badge tone={t.type === "ingreso" ? "success" : "danger"}>{t.type}</Badge>
@@ -690,6 +690,7 @@ export function CuadreClient({
                   {open && (
                     <tr className="border-b border-border/60 bg-surface-2/30">
                       <td colSpan={10} className="px-4 py-3">
+                        <div className="reveal">
                         <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
                           <Detail label="Hora">
                             {new Date(t.created_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
@@ -725,6 +726,7 @@ export function CuadreClient({
                               ))}
                             </ul>
                           )}
+                        </div>
                         </div>
                       </td>
                     </tr>
