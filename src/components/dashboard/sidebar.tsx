@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -50,12 +51,10 @@ export function Sidebar({ profile }: { profile: Profile }) {
   const content = (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-2 px-5 py-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">
-          M
-        </div>
+        <Image src="/logo.png" alt="Raven Tattoo" width={40} height={40} className="h-10 w-10 mix-blend-lighten" priority />
         <div>
-          <p className="text-sm font-semibold leading-none">Estudio CRM</p>
-          <p className="mt-1 text-[11px] text-muted">Panel interno</p>
+          <p className="text-sm font-semibold leading-none tracking-tight">Raven Tattoo</p>
+          <p className="mt-1 text-[11px] text-accent">Panel interno</p>
         </div>
       </div>
 
@@ -107,10 +106,8 @@ export function Sidebar({ profile }: { profile: Profile }) {
       {/* Mobile top bar */}
       <div className="glass sticky top-0 z-40 flex items-center justify-between border-b border-border bg-surface/80 px-4 py-3 backdrop-blur-xl backdrop-saturate-150 md:hidden">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-xs font-bold text-accent-foreground">
-            M
-          </div>
-          <span className="text-sm font-semibold">Estudio CRM</span>
+          <Image src="/logo.png" alt="Raven Tattoo" width={32} height={32} className="h-8 w-8 mix-blend-lighten" />
+          <span className="text-sm font-semibold tracking-tight">Raven Tattoo</span>
         </div>
         <button onClick={() => setOpen(true)} className="p-1 text-foreground">
           <Menu size={22} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Card, Input, Label } from "@/components/ui/primitives";
@@ -35,10 +36,8 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-lg font-bold text-accent-foreground">
-            M
-          </div>
-          <h1 className="text-lg font-semibold">CRM del Estudio</h1>
+          <Image src="/logo.png" alt="Raven Tattoo" width={96} height={96} className="mx-auto mb-3 h-24 w-24 mix-blend-lighten" priority />
+          <h1 className="text-lg font-semibold">Raven Tattoo Pereira</h1>
           <p className="mt-1 text-sm text-muted">Inicia sesión para continuar</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

@@ -282,7 +282,7 @@ export function ProductosClient({ initialProducts }: { initialProducts: Product[
                       <button onClick={() => openEdit(p)} className="text-muted hover:text-foreground">
                         <Pencil size={15} />
                       </button>
-                      <button onClick={() => handleDeactivate(p.id)} className="text-muted hover:text-accent">
+                      <button onClick={() => handleDeactivate(p.id)} className="text-muted hover:text-danger">
                         <Trash2 size={15} />
                       </button>
                     </div>
