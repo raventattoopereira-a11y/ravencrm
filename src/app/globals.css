@@ -11,6 +11,11 @@
   --accent-foreground: #fff7f7;
   --success: #22c55e;
   --warning: #eab308;
+
+  /* Curvas de movimiento: las nativas de CSS son muy flojas */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -40,4 +45,120 @@ body {
 
 input, select, textarea {
   color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+/* Títulos grandes: tracking negativo y interlineado cerrado */
+h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+h2, h3 {
+  letter-spacing: -0.01em;
+}
+
+/* Cifras alineadas en tablas y montos */
+table, .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Foco visible para teclado, sin ruido al hacer clic */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, white);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+}
+
+/* Scrollbar discreta */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/*
+  Respuesta al toque: todo botón confirma el clic al instante.
+  Va fuera de @layer a propósito para ganarle a las utilidades de Tailwind.
+*/
+button,
+a[data-press] {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active,
+a[data-press]:active {
+  transform: scale(0.97);
+}
+
+/* Entrada de pantalla: sube 6px y aparece, rápido */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-in {
+  animation: page-in 240ms var(--ease-out) both;
+}
+
+/* Detalle que se despliega */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  animation: reveal 200ms var(--ease-out) both;
+}
+
+/* Filas con respuesta al pasar el mouse (solo con mouse, no en táctil) */
+@media (hover: hover) and (pointer: fine) {
+  tbody tr {
+    transition: background-color 120ms ease;
+  }
+}
+
+/* Material translúcido: más sólido si el usuario lo pide */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Menos movimiento: sin desplazamientos, solo desvanecer */
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .reveal {
+    animation: fade-only 150ms ease both;
+  }
+  button:not(:disabled):active,
+  a[data-press]:active {
+    transform: none;
+  }
+  .drawer-panel {
+    transition-property: opacity !important;
+    transform: none !important;
+  }
+}
+@keyframes fade-only {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

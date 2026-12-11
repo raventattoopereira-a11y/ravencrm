@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, LabelHTMLAttributes, Se
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-xl border border-border bg-surface p-5 shadow-sm", className)}
+      className={cn("rounded-2xl border border-border bg-surface p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_1px_2px_rgba(0,0,0,0.3)]", className)}
       {...props}
     />
   );
@@ -24,7 +24,7 @@ export function Button({
   size?: "sm" | "md";
 }) {
   const variants = {
-    primary: "bg-accent text-accent-foreground hover:bg-accent/90",
+    primary: "bg-accent text-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-accent/90",
     secondary: "bg-surface-2 text-foreground hover:bg-surface-2/70 border border-border",
     ghost: "bg-transparent text-foreground hover:bg-surface-2",
     danger: "bg-red-950 text-red-300 border border-red-900 hover:bg-red-900/40",
@@ -36,7 +36,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 rounded-lg font-medium disabled:opacity-50 disabled:pointer-events-none",
         variants[variant],
         sizes[size],
         className
@@ -50,7 +50,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground placeholder:text-muted/60 transition-[border-color,box-shadow] duration-150 ease-out focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/30",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground placeholder:text-muted/60 transition-[border-color,box-shadow] duration-150 ease-out focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/30",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cn(
-        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent/50",
+        "w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-foreground transition-[border-color,box-shadow] duration-150 ease-out focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/30",
         className
       )}
       {...props}

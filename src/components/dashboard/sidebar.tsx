@@ -68,14 +68,18 @@ export function Sidebar({ profile }: { profile: Profile }) {
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
+              data-press
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
                 active
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-accent/15 text-foreground"
                   : "text-muted hover:bg-surface-2 hover:text-foreground"
               )}
             >
-              <Icon size={17} />
+              {active && (
+                <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-accent" />
+              )}
+              <Icon size={17} className={active ? "text-accent" : undefined} />
               {item.label}
             </Link>
           );
@@ -89,7 +93,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
         </div>
         <button
           onClick={handleSignOut}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-surface-2 hover:text-foreground"
         >
           <LogOut size={17} />
           Cerrar sesión
@@ -101,7 +105,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 md:hidden">
+      <div className="glass sticky top-0 z-40 flex items-center justify-between border-b border-border bg-surface/80 px-4 py-3 backdrop-blur-xl backdrop-saturate-150 md:hidden">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-xs font-bold text-accent-foreground">
             M
@@ -114,25 +118,35 @@ export function Sidebar({ profile }: { profile: Profile }) {
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-border bg-surface md:block">
+      <aside className="glass sticky top-0 hidden h-screen w-64 shrink-0 self-start border-r border-border bg-surface/80 backdrop-blur-xl md:block">
         {content}
       </aside>
 
-      {/* Mobile drawer */}
-      {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-64 bg-surface shadow-xl">
-            <button
-              onClick={() => setOpen(false)}
-              className="absolute right-3 top-3 p-1 text-muted"
-            >
-              <X size={20} />
-            </button>
-            {content}
-          </div>
+      {/* Mobile drawer: siempre montado para poder animar entrada y salida */}
+      <div
+        className={cn("fixed inset-0 z-50 md:hidden", open ? "pointer-events-auto" : "pointer-events-none")}
+        aria-hidden={!open}
+      >
+        <div
+          className={cn(
+            "absolute inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity duration-200 ease-out",
+            open ? "opacity-100" : "opacity-0"
+          )}
+          onClick={() => setOpen(false)}
+        />
+        <div
+          className={cn(
+            "drawer-panel glass absolute inset-y-0 left-0 w-64 bg-surface/95 shadow-2xl backdrop-blur-xl",
+            "transition-[transform,opacity] duration-300 [transition-timing-function:var(--ease-drawer)]",
+            open ? "translate-x-0 opacity-100" : "-translate-x-full opacity-0"
+          )}
+        >
+          <button onClick={() => setOpen(false)} className="absolute right-3 top-3 p-1 text-muted">
+            <X size={20} />
+          </button>
+          {content}
         </div>
-      )}
+      </div>
     </>
   );
 }
