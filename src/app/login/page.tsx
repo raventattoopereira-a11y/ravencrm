@@ -36,7 +36,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <Image src="/logo.png" alt="Raven Tattoo" width={96} height={96} className="mx-auto mb-3 h-24 w-24 mix-blend-lighten" priority />
+          <Image src="/logo.svg" alt="Raven Tattoo" width={96} height={96} className="mx-auto mb-3 h-24 w-24" priority />
           <h1 className="text-lg font-semibold">Raven Tattoo Pereira</h1>
           <p className="mt-1 text-sm text-muted">Inicia sesión para continuar</p>
         </div>
